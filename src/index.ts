@@ -28,6 +28,7 @@ import { lunarouteOAuth } from "./login.js";
 import { createRefreshModels } from "./discovery.js";
 import { createLunarouteMcpClient, registerWebTools } from "./web-tools.js";
 import { registerImageTools } from "./image-tools.js";
+import { registerImageBudget } from "./image-budget.js";
 import { registerConvertTools } from "./convert-tools.js";
 import { mcpEnabled, readSettings, usageInsightsEnabled } from "./settings.js";
 import {
@@ -156,6 +157,9 @@ export default function lunarouteExtension(pi: ExtensionAPI, version: string = V
   };
 
   registerLunarouteSettingsCommand(pi, mcpDeps, () => usageStats);
+  // Unconditional like the other hooks: a context request for a Lunaroute model
+  // must never exceed the gateway's images-per-request cap.
+  registerImageBudget(pi);
 
   // Once-per-process usage check (spec §D): the server-owned snapshot drives
   // the nudge. Best-effort and bounded — session_start must never hang on a

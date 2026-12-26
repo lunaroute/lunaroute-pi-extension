@@ -32,7 +32,11 @@ hosted LunaRoute MCP server (image generation and more) is wired up for you too.
   history — keeping requests under the gateway's size cap. Requires Pi **>= 0.87**;
   the field is inert on older hosts. Without a catalog profile the extension
   applies a conservative default (2048x2048, 1 MiB), and `modelOverrides` in
-  `models.json` can tune it per model.
+  `models.json` can tune it per model. Regardless of resize, the extension also
+  caps images per request: when an outgoing request carries more than the
+  model's `inputLimits.images.maxPerRequest` (16 when the catalog states none,
+  the gateway limit), the oldest images are replaced in the request by a text
+  placeholder — the session history itself is left untouched.
 - **System One decision models as classifier models.** The LunaRoute catalog's
   System One models (`capabilities.systemone`) are registered as Pi classifier
   models, so `codemode` scripts and extensions can call them with

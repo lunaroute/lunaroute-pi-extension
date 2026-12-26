@@ -207,6 +207,23 @@ describe("pi extension v2 wiring", () => {
     expect(handlers.has("session_shutdown")).toBe(false);
   });
 
+  test("registers a context handler that caps images per lunaroute request at 16", async () => {
+    const { pi, handlers } = fakePi();
+    lunarouteExtension(pi);
+    const messages = Array.from({ length: 17 }, (_, i) => ({
+      role: "user",
+      content: [{ type: "image", data: `img-${i}`, mimeType: "image/png" }],
+    }));
+    const ctx = fakeContext({ model: { id: "glm-5.3", provider: LUNAROUTE_PROVIDER } as unknown as Model<Api> });
+    const result = (await handlers.get("context")?.({ type: "context", messages }, ctx)) as unknown as
+      | { messages?: { content: { type: string }[] }[] }
+      | undefined;
+    expect(result?.messages).toHaveLength(17);
+    expect(result!.messages!.flatMap((m) => m.content).filter((b) => b.type === "image")).toHaveLength(16);
+    // The harness's session history is left as it was.
+    expect(messages[0].content[0].type).toBe("image");
+  });
+
   test("session_start notifies the first-run hint when no credential is configured", async () => {
     const { pi, handlers } = fakePi();
     lunarouteExtension(pi);
